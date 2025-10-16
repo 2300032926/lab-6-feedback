@@ -1,0 +1,55 @@
+package com.example.feedback.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import com.example.feedback.model.Feedback;
+import com.example.feedback.repository.FeedbackRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+@CrossOrigin(origins = "http://localhost:5173") // Vite React dev server
+@RestController
+@RequestMapping("/api/feedback") // match frontend axios
+public class FeedbackController {
+
+    @Autowired
+    private FeedbackRepository feedbackRepository;
+
+    // CREATE
+    @PostMapping
+    public Feedback addFeedback(@RequestBody Feedback feedback) {
+        return feedbackRepository.save(feedback);
+    }
+
+    // READ ALL
+    @GetMapping("/all") // frontend axios.get(`${API}/feedback/all`)
+    public List<Feedback> getAllFeedback() {
+        return feedbackRepository.findAll();
+    }
+
+    // READ BY ID
+    @GetMapping("/{id}")
+    public Optional<Feedback> getFeedbackById(@PathVariable Long id) {
+        return feedbackRepository.findById(id);
+    }
+
+    // UPDATE
+    @PutMapping("/{id}")
+    public Feedback updateFeedback(@PathVariable Long id, @RequestBody Feedback updatedFeedback) {
+        return feedbackRepository.findById(id)
+                .map(feedback -> {
+                    feedback.setName(updatedFeedback.getName());
+                    feedback.setEmail(updatedFeedback.getEmail());
+                    feedback.setMessage(updatedFeedback.getMessage());
+                    return feedbackRepository.save(feedback);
+                }).orElse(null);
+    }
+
+    // DELETE
+    @DeleteMapping("/{id}")
+    public String deleteFeedback(@PathVariable Long id) {
+        feedbackRepository.deleteById(id);
+        return "Feedback with ID " + id + " deleted successfully.";
+    }
+}

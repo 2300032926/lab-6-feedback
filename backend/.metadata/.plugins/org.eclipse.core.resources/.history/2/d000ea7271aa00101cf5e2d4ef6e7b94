@@ -1,0 +1,5 @@
+package com.example.feedback.config;
+
+public class WebConfig {
+
+}
