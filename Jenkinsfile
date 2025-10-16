@@ -1,6 +1,12 @@
 pipeline {
     agent any
 
+    environment {
+        TOMCAT_HOME = "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps"
+        FRONTEND_CONTEXT = "feedbackform"        // Frontend URL path
+        BACKEND_WAR_NAME = "Myspringbootproject.war"  // Backend URL path
+    }
+
     stages {
 
         // ===== FRONTEND BUILD =====
@@ -16,13 +22,13 @@ pipeline {
         // ===== FRONTEND DEPLOY =====
         stage('Deploy Frontend to Tomcat') {
             steps {
-                bat '''
-                if exist "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\feedbackform" (
-                    rmdir /S /Q "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\feedbackform"
+                bat """
+                if exist "%TOMCAT_HOME%\\%FRONTEND_CONTEXT%" (
+                    rmdir /S /Q "%TOMCAT_HOME%\\%FRONTEND_CONTEXT%"
                 )
-                mkdir "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\feedbackform"
-                xcopy /E /I /Y Lfrontend\\Library\\dist\\* "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\feedbackform"
-                '''
+                mkdir "%TOMCAT_HOME%\\%FRONTEND_CONTEXT%"
+                xcopy /E /I /Y frontend\\Feedbackform\\dist\\* "%TOMCAT_HOME%\\%FRONTEND_CONTEXT%"
+                """
             }
         }
 
@@ -38,15 +44,15 @@ pipeline {
         // ===== BACKEND DEPLOY =====
         stage('Deploy Backend to Tomcat') {
             steps {
-                bat '''
-                if exist "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Myspringbootproject.war" (
-                    del /Q "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Myspringbootproject.war"
+                bat """
+                if exist "%TOMCAT_HOME%\\%BACKEND_WAR_NAME%" (
+                    del /Q "%TOMCAT_HOME%\\%BACKEND_WAR_NAME%"
                 )
-                if exist "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Myspringbootproject" (
-                    rmdir /S /Q "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Myspringbootproject"
+                if exist "%TOMCAT_HOME%\\%BACKEND_WAR_NAME:~0,-4%" (
+                    rmdir /S /Q "%TOMCAT_HOME%\\%BACKEND_WAR_NAME:~0,-4%"
                 )
-                copy "Lbackend\\Library\\target\\*.war" "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\"
-                '''
+                copy "backend\\Feedbackform\\target\\*.war" "%TOMCAT_HOME%\\%BACKEND_WAR_NAME%"
+                """
             }
         }
 
