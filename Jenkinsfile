@@ -6,8 +6,14 @@ pipeline {
         // ===== FRONTEND BUILD =====
         stage('Build Frontend') {
             steps {
-                // Update to match actual location of package.json
-                dir('frontend') {  
+                // Path must match repo: frontend/feedback/package.json
+                dir('frontend/feedback') {
+                    // Fail fast if package.json is missing
+                    script {
+                        if (!fileExists('package.json')) {
+                            error "package.json not found in frontend/feedback!"
+                        }
+                    }
                     bat 'npm install'
                     bat 'npm run build'
                 }
@@ -22,7 +28,7 @@ pipeline {
                     rmdir /S /Q "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Feedbackform"
                 )
                 mkdir "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Feedbackform"
-                xcopy /E /I /Y frontend\\dist\\* "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Feedbackform"
+                xcopy /E /I /Y frontend\\feedback\\dist\\* "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Feedbackform"
                 '''
             }
         }
@@ -31,6 +37,12 @@ pipeline {
         stage('Build Backend') {
             steps {
                 dir('backend/Feedback') {
+                    // Fail fast if pom.xml is missing
+                    script {
+                        if (!fileExists('pom.xml')) {
+                            error "pom.xml not found in backend/Feedback!"
+                        }
+                    }
                     bat 'mvn clean package'
                 }
             }
