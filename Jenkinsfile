@@ -6,7 +6,8 @@ pipeline {
         // ===== FRONTEND BUILD =====
         stage('Build Frontend') {
             steps {
-                dir('frontend/feedback') {
+                // Update to match actual location of package.json
+                dir('frontend') {  
                     bat 'npm install'
                     bat 'npm run build'
                 }
@@ -21,7 +22,7 @@ pipeline {
                     rmdir /S /Q "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Feedbackform"
                 )
                 mkdir "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Feedbackform"
-                xcopy /E /I /Y frontend\\feedback\\dist\\* "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Feedbackform"
+                xcopy /E /I /Y frontend\\dist\\* "C:\\Program Files\\Apache Software Foundation\\Tomcat 10.1\\webapps\\Feedbackform"
                 '''
             }
         }
